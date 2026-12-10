@@ -16,7 +16,6 @@
 html { scroll-behavior: smooth; }
 body { background: var(--color-void); color: var(--color-ink); }
 
-/* Sudut terpotong ala HUD game */
 .chamfer {
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
 }
@@ -35,7 +34,80 @@ body { background: var(--color-void); color: var(--color-ink); }
 
 :focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; }
 
+button:not(:disabled),
+a[href] {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.18s ease,
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.22s ease;
+}
+
+button:not(:disabled):hover,
+.btn-fx:hover {
+  transform: translateY(-1.5px);
+}
+
+button:not(:disabled):active,
+.btn-fx:active {
+  transform: translateY(0.5px) scale(0.97);
+}
+
+.btn-glow:hover {
+  box-shadow: 0 8px 24px -6px rgb(255 61 139 / 0.55);
+}
+
+.btn-volt-glow:hover {
+  box-shadow: 0 8px 24px -6px rgb(46 230 246 / 0.45);
+}
+
+.card-hover {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.24s ease,
+              box-shadow 0.24s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px -12px rgb(46 230 246 / 0.25);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
+}
+
+@keyframes click-pop { 0% { transform: scale(1); } 35% { transform: scale(0.94); } 100% { transform: scale(1); } }
+.click-pop { animation: click-pop 0.25s ease-out; }
+
+@keyframes ripple { from { transform: scale(1); opacity: 0.45; } to { transform: scale(7); opacity: 0; } }
+.click-ripple {
+  position: fixed; z-index: 9999; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 9999px; background: rgb(46 230 246 / 0.45); pointer-events: none;
+  animation: ripple 0.5s ease-out forwards;
+}
+
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.animate-bump { animation: bump 0.35s ease-out; }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.animate-fade-up { animation: fade-up 0.38s ease-out both; }
+
+@keyframes pop-in { 0% { opacity: 0; transform: scale(0.7); } 70% { transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+.animate-pop-in { animation: pop-in 0.4s ease-out both; }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.draw-check { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw 0.5s 0.2s ease-out forwards; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { animation: spin 0.8s linear infinite; }
+
+@keyframes slide-down { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.animate-slide-down { animation: slide-down 0.2s ease-out both; }
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .no-print { display: none !important; }
+  .print-area { margin: 0 !important; max-width: none !important; box-shadow: none !important; }
+  .admin-main { margin-left: 0 !important; padding: 0 !important; background: #fff !important; }
+  .click-ripple { display: none !important; }
 }

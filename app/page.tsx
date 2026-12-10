@@ -1,84 +1,76 @@
+import Link from "next/link";
+import LandingProducts from "@/components/LandingProducts";
 import Navbar from "@/components/Navbar";
 import TopUpCard from "@/components/TopUpCard";
-import { games, products, rupiah } from "@/lib/data";
+import { categories, games } from "@/lib/data";
 
-export default function Home() {
+const why = [
+  ["Midtrans Sandbox Non-Tunai", "Pembayaran digital terhubung ke Midtrans Sandbox (QRIS, VA, E-Wallet, Kartu) tanpa uang asli."],
+  ["Tersimpan di Database", "Data akun, produk toko, pesanan, dan laporan keuangan tersimpan terstruktur di MySQL."],
+  ["Multi-Toko & Role Jelas", "Alur terpisah untuk Pembeli, Seller, dan Admin dengan antarmuka yang nyaman dipakai."],
+];
+
+export default function HomePage() {
   return (
     <>
       <Navbar />
       <main>
-        {/* HERO */}
-        <section className="hero-bg">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
-            <div>
-              <h1 className="font-display text-5xl font-bold leading-[1.05] sm:text-6xl">
-                Top up masuk dalam hitungan detik. Gear datang ke rumah.
+        <section className="hero-bg border-b border-line/60">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 lg:grid-cols-12 lg:py-24">
+            <div className="animate-fade-up lg:col-span-7">
+              <p className="inline-block border border-volt/40 bg-volt/10 px-3 py-1 font-display text-xs font-semibold tracking-wider text-volt">
+                MIDTRANS SANDBOX • NON-TUNAI • MYSQL
+              </p>
+              <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] sm:text-6xl">
+                Top up game instan &amp; <span className="text-hot">gaming gear</span> pilihan
               </h1>
-              <p className="mt-6 max-w-lg text-lg text-mute">
-                Isi diamond dan VP game favoritmu, lalu lengkapi setup dengan keyboard, mouse, dan headset pilihan.
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-mute sm:text-lg">
+                Beli diamonds, VP, dan perlengkapan gaming dari berbagai toko dengan proses cepat, tampilan responsif, dan pembayaran non-tunai Midtrans Sandbox.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#topup" className="chamfer-sm bg-hot px-7 py-3 font-semibold text-white hover:brightness-110">Top up game</a>
-                <a href="#produk" className="chamfer-sm border border-line bg-panel px-7 py-3 font-semibold hover:text-volt">Lihat produk</a>
+                <a href="#topup" className="chamfer-sm btn-glow bg-hot px-6 py-3.5 font-semibold text-white">Top up sekarang</a>
+                <Link href="/pembeli/produk" className="chamfer-sm btn-volt-glow border border-line bg-panel px-6 py-3.5 font-semibold hover:border-volt">Lihat perlengkapan</Link>
               </div>
-              <dl className="mt-12 flex gap-10">
-                {[["< 1 mnt", "Proses top up"], ["24/7", "Layanan aktif"], ["3 metode", "Pembayaran"]].map(([v, l]) => (
-                  <div key={l}><dt className="font-display text-2xl font-bold text-volt">{v}</dt><dd className="text-sm text-mute">{l}</dd></div>
-                ))}
+              <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-line/60 pt-7">
+                <div><dt className="text-xs text-mute">Game populer</dt><dd className="mt-1 font-display text-2xl font-bold text-volt">{games.length} Game</dd></div>
+                <div><dt className="text-xs text-mute">Kategori gear</dt><dd className="mt-1 font-display text-2xl font-bold text-gold">{categories.length} Kategori</dd></div>
+                <div><dt className="text-xs text-mute">Mode bayar</dt><dd className="mt-1 font-display text-2xl font-bold">Sandbox</dd></div>
               </dl>
             </div>
-            <div id="topup" className="scroll-mt-24"><TopUpCard /></div>
+            <div id="topup" className="animate-fade-up lg:col-span-5">
+              <TopUpCard />
+            </div>
           </div>
         </section>
 
-        {/* GAME TERSEDIA */}
-        <section className="border-y border-line/60 bg-panel/40">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-6">
-            <p className="font-display font-semibold">Game tersedia</p>
-            {games.map((g) => <span key={g.id} className="text-mute">{g.name}</span>)}
-            <span className="text-mute">dan game lainnya segera hadir</span>
+        <section id="produk" className="mx-auto max-w-6xl px-5 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-display text-xs font-semibold tracking-wider text-hot">KATALOG TOKO</p>
+              <h2 className="mt-1 font-display text-3xl font-bold sm:text-4xl">Perlengkapan gaming</h2>
+            </div>
+            <Link href="/pembeli/produk" className="text-sm font-semibold text-volt hover:underline">Lihat semua →</Link>
           </div>
-        </section>
-
-        {/* PRODUK */}
-        <section id="produk" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
-          <div className="flex items-end justify-between">
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">Perlengkapan gaming</h2>
-            <a href="/produk" className="text-sm font-medium text-volt hover:underline">Semua produk</a>
-          </div>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((p) => (
-              <article key={p.id} className="chamfer group bg-panel transition hover:-translate-y-1">
-                {/* Ganti blok ini dengan <Image /> foto produk */}
-                <div className={`relative flex h-44 items-end bg-gradient-to-br ${p.tint} p-4`}>
-                  <span className="font-display text-sm font-semibold text-white/80">{p.cat}</span>
-                  {p.tag && <span className="absolute right-3 top-3 bg-gold px-2 py-1 text-xs font-bold text-void">{p.tag}</span>}
-                </div>
-                <div className="p-5">
-                  <h3 className="font-display text-lg font-semibold leading-snug">{p.name}</h3>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="font-display text-xl font-bold text-gold">{rupiah(p.price)}</span>
-                    <button className="chamfer-sm bg-line px-4 py-2 text-sm font-semibold transition group-hover:bg-hot">Tambah ke keranjang</button>
-                  </div>
-                </div>
-              </article>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {categories.map((c) => (
+              <Link key={c.slug} href={`/pembeli/produk?kategori=${c.slug}`}
+                className="chamfer-sm border border-line bg-panel px-4 py-2 text-sm font-medium text-mute hover:border-volt hover:text-volt">
+                {c.label}
+              </Link>
             ))}
           </div>
+          <LandingProducts />
         </section>
 
-        {/* KENAPA */}
-        <section id="kenapa" className="scroll-mt-20 bg-panel/40">
+        <section id="kenapa" className="border-t border-line/60 bg-panel/40">
           <div className="mx-auto max-w-6xl px-5 py-20">
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">Transaksi jelas dari awal sampai struk</h2>
-            <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {[
-                ["Bayar sesuai kebutuhan", "Pilih QRIS, tunai, atau e-wallet. Semua metode berjalan dalam mode simulasi."],
-                ["Struk dan invoice otomatis", "Setiap pesanan punya nomor invoice yang bisa dicetak kapan saja."],
-                ["Laporan keuangan untuk owner", "Pantau pemasukan per hari, minggu, atau bulan, lalu unduh sebagai PDF."],
-              ].map(([t, d]) => (
-                <div key={t} className="border-l-2 border-hot pl-5">
-                  <h3 className="font-display text-xl font-semibold">{t}</h3>
-                  <p className="mt-2 max-w-sm text-mute">{d}</p>
+            <h2 className="font-display text-3xl font-bold sm:text-4xl">Kenapa Kelompok 7 Gaming and TopUp Store</h2>
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {why.map(([t, d], i) => (
+                <div key={t} className="chamfer card-hover border border-line/70 bg-panel p-6">
+                  <span className="font-display text-3xl font-bold text-volt/50">0{i + 1}</span>
+                  <h3 className="mt-3 font-display text-xl font-semibold">{t}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-mute">{d}</p>
                 </div>
               ))}
             </div>
@@ -86,10 +78,10 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-line/60">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-5 py-8 text-sm text-mute sm:flex-row">
-          <p className="font-display font-bold text-ink">KELOMPOK7<span className="text-hot">GG</span></p>
-          <p>Proyek Kelompok. Seluruh pembayaran bersifat simulasi.</p>
+      <footer className="border-t border-line/60 py-10 text-center text-sm text-mute">
+        <div className="mx-auto max-w-6xl px-5">
+          <p className="font-display text-base font-bold text-ink">Kelompok 7 <span className="text-hot">Gaming and TopUp Store</span></p>
+          <p className="mt-1">Pembayaran non-tunai Midtrans Sandbox &amp; Database MySQL — bukan uang sungguhan.</p>
         </div>
       </footer>
     </>
