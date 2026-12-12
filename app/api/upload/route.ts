@@ -1,6 +1,4 @@
 import { randomUUID } from "crypto";
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
 import { NextResponse } from "next/server";
 import {
   detectImageMime,
@@ -77,7 +75,13 @@ export async function POST(req: Request) {
     const maxBytes = isBuyer ? MAX_AVATAR_BYTES : isImage ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES;
     if (file.size > maxBytes) {
       return NextResponse.json(
-        { error: isBuyer ? "Ukuran foto profil maksimal 2 MB." : isImage ? "Ukuran foto maksimal 3 MB." : "Ukuran video maksimal 20 MB." },
+        {
+          error: isBuyer
+            ? "Ukuran foto profil maksimal 2 MB."
+            : isImage
+            ? "Ukuran foto maksimal 3 MB."
+            : "Ukuran video maksimal 20 MB.",
+        },
         { status: 400 }
       );
     }
@@ -109,6 +113,16 @@ export async function POST(req: Request) {
       );
     }
 
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
+
+    if (!cloudName || !uploadPreset) {
+      return NextResponse.json(
+        { error: "Konfigurasi Cloudinary belum lengkap." },
+        { status: 500 }
+      );
+    }
+
     const ext =
       detectedType === "image/png"
         ? "png"
@@ -119,14 +133,36 @@ export async function POST(req: Request) {
         : detectedType === "video/webm"
         ? "webm"
         : "mp4";
-    const filename = `${isBuyer ? "avatar" : "prod"}-${randomUUID()}.${ext}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(uploadDir, { recursive: true });
-    await writeFile(path.join(uploadDir, filename), buffer, { flag: "wx" });
+
+    const filename = ${isBuyer ? "avatar" : "prod"}-${randomUUID()}.${ext};
+    const resourceType = isImage ? "image" : "video";
+
+    const form = new FormData();
+    const blob = new Blob([new Uint8Array(buffer)], { type: detectedType });
+    form.append("file", blob, filename);
+    form.append("upload_preset", uploadPreset);
+
+    const uploadRes = await fetch(
+      https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload,
+      {
+        method: "POST",
+        body: form,
+      }
+    );
+
+    const uploadData = await uploadRes.json();
+
+    if (!uploadRes.ok || !uploadData.secure_url) {
+      console.error("Cloudinary upload error:", uploadData);
+      return NextResponse.json(
+        { error: "Gagal mengunggah berkas ke Cloudinary." },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({
       ok: true,
-      url: `/uploads/${filename}`,
+      url: uploadData.secure_url,
       kind: isImage ? "image" : "video",
     });
   } catch (err) {
