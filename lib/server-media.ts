@@ -52,23 +52,34 @@ export async function parseMediaInput(raw: unknown, requirePhoto: boolean): Prom
 
     const cleanUrl = url.trim();
     const filePath = uploadPath(cleanUrl);
-    if (!filePath) {
-      return { ok: false, error: "URL media tidak valid." };
+    let ext: string;
+
+    if (filePath) {
+      ext = path.extname(filePath).slice(1).toLowerCase();
+      try {
+        await access(filePath);
+      } catch {
+        return { ok: false, error: "Berkas media tidak ditemukan di server." };
+      }
+    } else {
+      let remote: URL;
+      try {
+        remote = new URL(cleanUrl);
+      } catch {
+        return { ok: false, error: "URL media tidak valid." };
+      }
+      if (remote.protocol !== "https:" && remote.protocol !== "http:") {
+        return { ok: false, error: "URL media tidak valid." };
+      }
+      ext = path.extname(remote.pathname).slice(1).toLowerCase();
     }
 
-    const ext = path.extname(filePath).slice(1).toLowerCase();
     const allowed = kind === "image" ? IMAGE_EXTENSIONS : VIDEO_EXTENSIONS;
     if (!(allowed as readonly string[]).includes(ext)) {
       return {
         ok: false,
         error: kind === "image" ? "Ekstensi foto tidak didukung." : "Ekstensi video tidak didukung.",
       };
-    }
-
-    try {
-      await access(filePath);
-    } catch {
-      return { ok: false, error: "Berkas media tidak ditemukan di server." };
     }
 
     if (kind === "image") {

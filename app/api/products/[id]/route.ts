@@ -152,7 +152,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     if (!hasMedia && body.image !== undefined) {
       const image = text(body.image, 255);
       sets.push("image_url = ?");
-      params.push(image && image.startsWith("/uploads/") ? image : null);
+      params.push(image && (image.startsWith("/uploads/") || /^https?:\/\//i.test(image)) ? image : null);
     }
     if (sets.length === 0 && !hasMedia) {
       return NextResponse.json({ error: "Tidak ada perubahan yang dikirim." }, { status: 400 });
