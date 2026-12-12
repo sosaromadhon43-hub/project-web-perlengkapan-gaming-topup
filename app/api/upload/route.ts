@@ -143,7 +143,7 @@ export async function POST(req: Request) {
     form.append("upload_preset", uploadPreset);
 
     const uploadRes = await fetch(
-     `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`
+     `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`,
       {
         method: "POST",
         body: form,
